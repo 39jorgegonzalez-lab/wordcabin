@@ -19,6 +19,7 @@ import {
   recordCompletion,
   writeDailyProgress,
 } from "./storage.js";
+import { publishedStarters, starterHeading, starterIntro } from "./page-html.js";
 import "./daily.css";
 
 function displayDate(dateString) {
@@ -41,6 +42,7 @@ function DailyHeader() {
 
 function ArchiveView({ published, progress, canonicalDate }) {
   const selection = selectTodayOrLatest(published, canonicalDate);
+  const starters = publishedStarters(published);
   const streaks = computeStreaks(published, progress.completions, canonicalDate);
 
   useEffect(() => {
@@ -64,6 +66,21 @@ function ArchiveView({ published, progress, canonicalDate }) {
           </a>
         )}
       </section>
+      {starters.length > 0 && (
+        <section className="dailyArchive" aria-labelledby="starter-title">
+          <h2 id="starter-title">{starterHeading}</h2>
+          <p>{starterIntro}</p>
+          <ul>
+            {starters.map(({ date, heading, description, label, href }) => (
+              <li key={date}>
+                <strong>{heading}</strong>
+                <p>{description}</p>
+                <a href={href}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="dailyArchive" aria-labelledby="archive-title">
         <h2 id="archive-title">Challenge archive</h2>
         <p>Recent 30 days and the original collection. Earlier days remain available through Previous/Next. The collection includes 90 new puzzles beginning November 3, 2026. After all puzzles in a collection have appeared, repeats are labeled. Earlier practice dates retain their original puzzles.</p>
