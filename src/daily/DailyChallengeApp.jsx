@@ -107,7 +107,7 @@ function ArchiveView({ published, progress, canonicalDate }) {
   );
 }
 
-function ChallengeView({ challenge, published, progress, setProgress }) {
+function ChallengeView({ challenge, published, canonicalDate, progress, setProgress }) {
   const completion = progress.completions[challenge.id];
   const initialState = completion
     ? {
@@ -123,6 +123,10 @@ function ChallengeView({ challenge, published, progress, setProgress }) {
   const [started, setStarted] = useState(false);
   const inputRef = useRef(null);
   const navigation = getChallengeNavigation(published, challenge);
+  const finished = game.status === "completed" || game.status === "failed";
+  const today = finished && challenge.date !== canonicalDate && publishedStarters([challenge]).length > 0
+    ? published.find((puzzle) => puzzle.date === canonicalDate)
+    : null;
   const attemptsRemaining = Math.max(0, challenge.maxAttempts - game.attempts.length);
 
   useEffect(() => {
@@ -213,7 +217,7 @@ function ChallengeView({ challenge, published, progress, setProgress }) {
         <p className="attemptCount">
           {game.status === "completed" ? "Challenge completed" : game.status === "failed" ? "Challenge not solved" : `${attemptsRemaining} attempt${attemptsRemaining === 1 ? "" : "s"} remaining`}
         </p>
-        {!["completed", "failed"].includes(game.status) && (
+        {!finished && (
           <form className="challengeForm" onSubmit={submit} noValidate>
             <label htmlFor="daily-guess">Your answer</label>
             <div>
@@ -243,7 +247,10 @@ function ChallengeView({ challenge, published, progress, setProgress }) {
         {game.attempts.length > 0 && !completion && (
           <p className="attemptHistory">Attempts used: {game.attempts.length} of {challenge.maxAttempts}</p>
         )}
-        {["completed", "failed"].includes(game.status) && (
+        {today && (
+          <a className="dailyPrimaryLink" href={challengeRoute(today)}>Play today’s challenge</a>
+        )}
+        {finished && (
           <button className="dailyReplay" type="button" onClick={replay}>
             <RotateCcw size={17} /> Replay challenge
           </button>
@@ -297,5 +304,5 @@ export function DailyChallengeApp({ pathname = window.location.pathname }) {
       </main>
     );
   }
-  return <ChallengeView challenge={challenge} published={published} progress={progress} setProgress={setProgress} />;
+  return <ChallengeView challenge={challenge} published={published} canonicalDate={canonicalDate} progress={progress} setProgress={setProgress} />;
 }
