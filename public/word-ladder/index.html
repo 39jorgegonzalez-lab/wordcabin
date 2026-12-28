@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Ladder – Daily Four-Letter Puzzle and Practice | WordCabin</title>
+<meta name="description" content="Change one letter at a time to reach a target word. Try the daily four-letter Word Ladder or practice any of seven puzzles with hints and a shortest-path goal.">
+<link rel="canonical" href="https://wordcabin.com/word-ladder/">
+<link rel="icon" href="/favicon.ico">
+<style>
+
+:root{color-scheme:light;--pine:#214b3d;--ink:#202e28;--paper:#fffdf6;--line:#c6cbb9}*{box-sizing:border-box}body{margin:0;background:#eeeddf;color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:660px;margin:auto;padding:24px 16px 50px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--pine);padding-bottom:12px}header strong{font:700 22px Georgia;color:var(--pine)}select,button,input{font:inherit}select,button{cursor:pointer}select{max-width:55%;background:var(--paper);padding:7px;border:1px solid var(--line);border-radius:5px}article{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-top:24px;padding:clamp(18px,5vw,36px)}h1{font:normal clamp(2.4rem,8vw,4rem)/1.05 Georgia;margin:0;color:var(--pine)}p{margin:12px 0}.route{font-weight:700;font-size:1.25rem}.meta{font-size:.9rem;color:#536457}ol{list-style:none;border-left:2px solid var(--line);padding-left:14px}li{margin:6px 0}li span{display:inline-grid;place-items:center;background:#ebeede;width:2.05em;height:2em;border-radius:4px;margin-right:4px;font:700 20px Georgia}li .changed{background:var(--pine);color:white;text-decoration:underline}label{display:block;font-weight:650}#play div,.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}input{width:7em;padding:8px;text-transform:uppercase;letter-spacing:.12em;border:1px solid #758673;border-radius:5px}button{border:1px solid #879884;border-radius:5px;padding:8px 12px;color:var(--pine);background:var(--paper)}#play button{background:var(--pine);color:white}button:disabled{opacity:.45;cursor:default}#msg{min-height:1.6em;color:var(--pine);font-weight:600}footer{margin-top:16px;font-size:.86rem;color:#536457}
+
+body{font-size:1rem;background:radial-gradient(circle at top left,#fff6de,transparent 32rem),#f7f3ea;overflow-wrap:anywhere}
+main{max-width:46rem;padding:16px clamp(12px,3vw,24px) 36px}
+header{flex-wrap:wrap;gap:10px;border:0;padding:0}
+header a{display:flex;gap:8px;align-items:center;text-decoration:none;font-weight:800;font-size:1.2rem}
+a{color:var(--pine);text-underline-offset:.18em}
+select{width:12rem;max-width:100%;min-width:0;color:var(--ink)}
+button,select,input{min-height:44px;border-radius:10px;max-width:100%}
+button{font-weight:650}
+article{margin-top:14px;border-color:#e6dccb;box-shadow:0 12px 34px #2b25200d;padding:clamp(14px,4vw,32px);border-radius:22px}
+h1{font-size:clamp(2rem,7vw,3rem);font-family:inherit;font-weight:800;letter-spacing:-.05em}
+.route{background:var(--pine);color:#fff;letter-spacing:.06em;font-size:clamp(1.1rem,4vw,1.5rem);border-radius:12px;text-align:center;padding:12px 4px;margin-bottom:4px}
+.meta{text-align:center;margin-top:5px}
+#play input{flex:1 1 7em;min-width:0}
+#msg{margin:10px 0}
+ol{padding-left:10px}
+li{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:13rem}
+li span{width:100%;font-size:clamp(1.2rem,5vw,1.5rem);margin:0}
+li .changed{background:#ffe6a3;color:var(--pine)}
+:focus-visible{outline:3px solid #a4450c;outline-offset:3px}
+#share-result{background:var(--pine);color:white}
+[hidden]{display:none!important}
+footer{padding:0 .4rem;font-size:.95rem}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}
+footer a{display:inline-block;padding:6px 0}
+#saved:empty{display:none}
+#saved{font-weight:600;color:#783800}
+</style>
+</head><body>
+<main><header><a href="/"><img src="/favicon-32x32.png" width="28" height="28" alt="">WordCabin</a><select id="mode" aria-label="Choose a ladder"></select></header><article><h1>Word Ladder</h1><p>Change one letter at a time to reach the target. Each step must make a new four-letter word.</p><p class="route" id="route"></p><p class="meta" id="score"></p><p id="saved" role="status"></p><ol id="steps" aria-label="Your ladder"></ol><section id="resume" hidden aria-labelledby="resume-title"><strong id="resume-title">Review your saved ladder</strong><p id="resume-copy"></p><div class="controls"><button id="continue-safe" type="button">Continue here</button><button id="restart-safe" type="button">Start fresh</button></div></section><div id="play" hidden><label for="word">Your next word</label><div><input id="word" required maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="msg"><button type="button" id="submit-word">Play word</button></div></div><p id="msg" role="status">Enable JavaScript to play Word Ladder.</p><div class="controls"><button id="hint">Hint</button><button id="undo">Undo move</button><button id="again">Start over</button><button id="share-result" type="button" hidden>Copy result</button></div>
+<div id="result-panel" hidden>
+ <p id="copy-note" role="status"></p>
+ <textarea id="result-text" aria-label="Spoiler-free result" aria-describedby="copy-help" readonly rows="5" style="display:block;width:100%;font:inherit;padding:8px;border-radius:8px;user-select:text;-webkit-user-select:text"></textarea>
+ <p id="copy-help">To copy manually, press and hold the score, choose Select all, then Copy.</p>
+ <button id="select-score" type="button">Select score</button>
+</div></article>
+<footer>
+<p>Progress stays in this browser. Saves from the original playtest don't transfer. <a href="https://wordcabin-ladder-playtest.yummy-olive-7610.chatgpt.site/" rel="noreferrer">Open the original playtest</a> on chatgpt.site to finish an older game. Its word list differs.</p>
+<details><summary>How to play</summary>
+<p>For example, BOOK becomes LOOK by changing just the first letter. Try a hint or undo a move. Some real words are outside the family-friendly list.</p>
+<p>The daily ladder changes at midnight in Bogotá and repeats weekly. Select any of seven practice ladders above. Copy your score after a win without sharing your words.</p></details>
+<nav aria-label="More from WordCabin"><a href="/">Word tools</a><a href="/daily-word-challenge/">Daily Word Challenge</a><a href="/privacy/">Privacy</a></nav>
+</footer></main>
+<script>
+'use strict';
+const words=new Set('ABBE ABED ABET ABLE ABLY ABUT ACED ACES ACHE ACHY ACME ACNE ACRE ACTS ACYL ADDS ADZE AERY AFAR AGAR AGED AGES AGOG AGUE AHEM AHOY AIDE AILS AIMS AIRS AIRY AJAR AKIN ALAS ALBS ALGA ALLY ALMS ALOE ALPS ALSO ALTO ALUM AMEN AMID AMOK AMPS ANEW ANKH ANON ANTI ANTS APED APES APEX APPS APSE AQUA ARCH ARCS AREA ARES ARIA ARID ARKS ARTS ARTY ARUM ASHY ASKS ASPS ATOM ATOP AUKS AUNT AURA AUTO AVER AVID AVOW AWAY AWED AWES AWLS AWNS AWRY AXES AXIS AXLE AXON AYAH AYES BAAS BABA BABE BABY BACK BAGS BAHT BAIL BAIT BAKE BALD BALE BALK BALL BALM BAND BANE BANI BANK BANS BAPS BARB BARD BARE BARK BARN BARS BASE BASK BASS BAST BATH BATS BAUD BAWL BAYS BEAD BEAK BEAM BEAN BEAR BEAT BEAU BECK BEDS BEEF BEEN BEEP BEES BEET BEGS BELL BELT BEND BENT BERG BERM BEST BETA BEVY BEYS BIAS BIBS BIDE BIDS BIER BIKE BILL BIND BINS BIOS BIRD BITE BITS BLAB BLAG BLAH BLEW BLIP BLOB BLOC BLOG BLOT BLUE BLUR BOAR BOAS BOAT BOBS BODE BODS BODY BOGS BOIL BOLA BOLD BOLE BOLL BOLT BOND BONY BOOK BOOM BOON BOOS BOOT BOPS BORE BORN BOSH BOSS BOTH BOTS BOUT BOWL BOWS BOXY BOYS BRAD BRAE BRAG BRAN BRAY BRED BRIE BRIG BRIM BRIO BROS BROW BUBO BUBS BUCK BUDS BUFF BUGS BULB BULK BULL BUMF BUMP BUNK BUNS BUNT BUOY BURG BURL BURN BURP BURR BURS BURY BUSH BUSK BUSS BUSY BUTS BUYS BUZZ BYES BYRE BYTE CABS CADS CAFE CAFF CAGE CAKE CALF CALK CALL CALM CAME CAMP CAMS CANE CANS CANT CAPE CAPO CAPS CARD CARE CARP CARS CART CASA CASE CASH CAST CATS CAVE CAWS CAYS CECA CEDE CELL CENT CERT CHAI CHAP CHAR CHAT CHEF CHEW CHEZ CHIA CHIC CHIN CHIP CHIS CHIT CHOC CHOP CHOW CHUM CIAO CINE CITE CITY CLAD CLAM CLAN CLAP CLAW CLAY CLEF CLEW CLIP CLOG CLOP CLOY CLUB CLUE COAL COAT COAX COBS COCO CODA CODE CODS COED COGS COHO COIF COIL COIN COIR COLA COLD COLI COLS COMB COME COMP CONE CONK COOK COOL COOP COOS COPE COPS COPY CORD CORE CORK CORM CORN COST COTE COTS COVE COWL COWS COZY CRAB CRAG CRAM CRAW CRED CREW CRIB CROP CROW CRUX CUBE CUBS CUDS CUED CUES CUFF CUPS CURB CURD CURE CURL CURT CUSP CUTE CUTS CYAN CZAR DABS DACE DADO DADS DAIS DALE DAME DAMP DAMS DANK DARE DARK DART DASH DATA DATE DAUB DAWN DAYS DAZE DEAF DEAL DEAN DEAR DEBS DEBT DECK DEED DEEM DEEP DEER DEFT DEFY DELI DELL DEMO DENS DENT DENY DERV DESK DEWY DHOW DIAL DIBS DICE DIDO DIGS DILL DIME DIMS DINE DING DINS DINT DIPS DIRE DIRT DISC DISH DISK DIVA DIVE DOBS DOCK DOCS DODO DOER DOES DOFF DOGE DOGS DOJO DOLE DOLL DOME DONA DONE DONS DOOR DORM DORY DOSH DOSS DOST DOTE DOTH DOTS DOUR DOVE DOWN DOZE DOZY DRAB DRAG DRAT DRAW DRAY DREW DRIP DROP DRUB DRUM DRYS DUAL DUBS DUCK DUCT DUDE DUES DUET DUFF DUKE DULL DULY DUNE DUNK DUNS DUOS DUSK DUST DUTY DYAD DYED DYER DYES EACH EARL EARN EARS EASE EAST EASY EATS EAVE EBBS ECHO ECRU ECUS EDDY EDGE EDGY EDIT EELS EGAD EGGS EGOS EKED EKES ELAN ELKS ELLS ELMS ELSE EMIR EMIT EMOS EMUS ENDS ENVY EONS EPIC ERAS ERGO ERGS ERRS ERST ESPY ETAS ETCH EURO EVEN EVER EVES EWER EWES EXAM EXEC EXES EXIT EXON EXPO EYED EYES FACE FACT FADE FADS FAFF FAIL FAIN FAIR FAKE FALL FAME FANG FANS FARE FARM FARO FAST FATE FAUN FAUX FAVA FAVE FAWN FAYS FAZE FEAR FEAT FEDS FEED FEEL FEES FEET FELL FELT FEND FENS FERN FESS FEST FETA FETE FEUD FIAT FIBS FIEF FIFE FIGS FILE FILL FILM FILO FIND FINE FINS FIRE FIRM FIRS FISH FITS FIVE FIZZ FLAG FLAK FLAN FLAP FLAT FLAW FLAX FLEA FLED FLEE FLEW FLEX FLIP FLIT FLOE FLOP FLOW FLUB FLUE FLUX FOAL FOAM FOBS FOGS FOGY FOIL FOLD FOLK FOND FONT FOOD FOOT FOPS FORD FORE FORK FORM FORT FOUR FOWL FRAY FREE FRET FROG FROM FUEL FULL FUME FUMY FUND FUNK FURL FURS FUSE FUSS FUTZ FUZZ GABS GADS GAFF GAGA GAIN GAIT GALA GALE GALL GALS GAME GAMY GAPE GAPS GARB GARS GASP GATE GAVE GAWK GAWP GAYS GAZE GEAR GEED GEES GELD GELS GEMS GENE GENS GENT GERM GETS GHAT GHEE GIFT GIGS GILD GILL GILT GIRD GIRL GIRO GIRT GIST GITE GIVE GLAD GLAM GLEE GLEN GLIB GLOB GLOP GLOW GLUE GLUM GLUT GNAT GNAW GNUS GOAD GOAL GOAT GOBS GODS GOER GOES GOLD GOLF GONE GONG GOOD GOOF GOOP GORP GOSH GOTH GOUT GOWN GRAB GRAD GRAM GRAN GRAY GREW GRID GRIM GRIN GRIP GRIT GROW GRUB GUFF GULF GULL GULP GUMS GUNK GURU GUSH GUST GUVS GUYS GYMS GYRO GYVE HACK HAFT HAIL HAIR HAJJ HAKE HALE HALF HALL HALO HALT HAMS HAND HANK HARD HARE HARK HARP HART HASP HAST HATH HATS HAUL HAVE HAWK HAWS HAYS HAZE HAZY HEAD HEAL HEAP HEAR HEAT HECK HEED HEEL HEFT HEIR HELD HELM HELP HEME HEMS HENS HERB HERD HERE HERO HERS HEWN HEWS HIDE HIED HIES HIGH HIKE HILL HILT HIND HINT HIPS HIRE HISS HIST HIVE HIYA HOAX HOBS HODS HOED HOGS HOKE HOLD HOLE HOLS HOLY HOME HONE HONK HONS HOOD HOOF HOOK HOOP HOOT HOPE HOPS HORA HORN HOSE HOST HOTS HOUR HOVE HOWL HOWS HUBS HUED HUES HUFF HUGE HUGS HULA HULK HULL HUMS HUSH HUSK HUTS HYMN HYPE IAMB IBEX IBID IBIS ICED ICES ICKY ICON IDEA IDEM IDES IDLE IDLY IDOL IFFY ILEA ILIA ILKS ILLS IMAM IMPS INCH INFO INKS INKY INNS INTO IONS IOTA IRIS IRKS IRON ISLE ISMS ITCH ITEM JACK JADE JAGS JAMB JAMS JAPE JARS JATO JAVA JAWS JAYS JAZZ JEAN JEEP JEEZ JELL JEST JETS JIBE JIBS JIFF JIGS JILT JINK JINX JIVE JOBS JOEY JOGS JOHN JOIN JOKE JOLT JOSH JOTS JOWL JOYS JUDO JUGS JUJU JUKE JUMP JUNK JURY JUST JUTE JUTS KALE KANA KART KAYO KEEL KEEN KEEP KELP KENS KEPI KEPT KETO KEYS KHAN KICK KIDS KILN KILO KILT KIND KING KIPS KISS KITE KITH KITS KIWI KNEE KNEW KNIT KNOT KNOW KOHL KOLA LABS LACE LACK LACY LADE LADS LADY LAGS LAIN LAIR LAKE LAMA LAMB LAMP LAMS LAND LANE LANK LAPS LARK LASS LAST LATE LATH LAUD LAVA LAVE LAVS LAWN LAWS LAYS LAZE LAZY LEAD LEAF LEAK LEAN LEAP LEAS LEEK LEES LEFT LEGS LEIS LEND LENS LENT LESS LEST LETS LEVY LICE LICK LIDO LIDS LIED LIEF LIEN LIES LIEU LIFE LIFT LIKE LILO LILT LILY LIMB LIME LIMN LIMO LIMP LIMY LINE LING LINK LINO LINT LION LIPS LIRA LIRE LISP LIST LITE LIVE LOAD LOAF LOAM LOAN LOBE LOBS LOCH LOCI LOCK LODE LOFT LOGE LOGO LOGS LOGY LOIN LOLL LONE LONG LOOK LOOM LOOP LOOS LOOT LOPE LOPS LORD LORE LORN LOSE LOSS LOST LOTS LOUD LOUR LOVE LOWS LUAU LUCK LUDO LUFF LUGE LUGS LULL LULU LUMP LUNG LURE LURK LUTE LUXE LYNX LYRE MACH MACS MADE MADS MAGE MAGI MAGS MAID MAIL MAIN MAKE MALE MALL MAMA MAMS MANA MANE MANS MANY MAPS MARE MARK MARL MARS MART MASA MASH MASK MASS MAST MATE MATH MATS MAWS MAXI MAYO MAZE MEAL MEAN MEAT MEED MEEK MEET MEGA MEGS MELD MELT MEME MEMO MEND MENU MEOW MERE MESA MESH MESS METE MEWL MEWS MICA MICE MICS MIDI MIEN MIFF MIKE MILD MILE MILK MILL MILS MILT MIME MIND MINE MINI MINK MINT MIRE MIRY MISO MISS MIST MITE MITT MKAY MOAN MOAT MODE MODI MODS MOIL MOJO MOLD MOLE MOLL MOLT MOMS MONK MONO MOOD MOON MOOR MOOS MOOT MOPE MOPS MORE MORN MOSH MOSS MOST MOTE MOTH MOTS MOUE MOVE MOWN MOWS MUCH MUCK MUGS MULE MULL MUNI MURK MUSE MUSH MUSK MUSS MUST MUTE MUTT MYNA MYTH NAAN NABS NAFF NAIF NAIL NAME NAPE NAPS NARY NAVE NAVY NAYS NEAP NEAR NEAT NECK NEED NEON NEST NETS NEVI NEWS NEWT NEXT NIBS NICE NICK NIFF NIGH NINE NODE NODS NOEL NOIR NONE NOOK NOON NOPE NORI NORM NOSE NOSH NOSY NOTE NOUN NOUS NOVA NOWT NUBS NULL NUMB NUNS NUTS OAKS OARS OATH OATS OBEY OBIS OBIT OBOE ODES ODOR OGRE OHMS OILS OILY OINK OKAY OKRA OLEO OMEN OMIT ONCE ONES ONLY ONTO ONUS ONYX OOHS OOPS OOZE OOZY OPAL OPED OPEN OPES OPTS OPUS ORBS ORCA ORCS ORES ORZO OUCH OURS OUST OUTS OVAL OVEN OVER OVUM OWED OWES OWLS OWNS OXEN PACE PACK PACT PACY PADS PAGE PAID PAIL PAIN PAIR PALE PALL PALM PALS PANE PANG PANS PAPA PARA PARE PARK PARS PART PASS PAST PATE PATH PATS PAVE PAWL PAWN PAWS PAYS PEAK PEAL PEAR PEAS PEAT PECK PEEK PEEL PEER PEGS PEKE PELF PELT PEND PENS PENT PEPS PERK PERM PERT PESO PEST PETS PEWS PHAT PHEW PHIS PICA PICK PICS PIED PIER PIES PIGS PIKE PILE PINE PING PINK PINS PIPE PIPS PITA PITH PITS PITY PLAN PLAT PLAY PLEA PLOD PLOP PLOT PLOW PLOY PLUG PLUM PLUS POCK PODS POEM POET POKE POKY POLE POLL POLO POLS POLY POMP POMS POND PONE PONG PONY POOH POOL POOR POPE POPS PORE PORK PORT POSE POSH POSS POST POSY POTS POUF POUR POUT PRAM PRAY PREP PRIM PROD PROF PROM PROP PROS PROW PSIS PSST PUCE PUCK PUDS PUGS PULE PULL PULP PUMA PUMP PUNS PUNT PUPA PUPS PURE PURL PURR PUSH PUTS PUTT PWNS QUAD QUAY QUID QUIN QUIP QUIT QUIZ RACE RADS RAFT RAGA RAGS RAIL RAIN RAKE RAMP RAMS RAND RANG RANK RANT RAPS RAPT RARE RASH RASP RATE RATS RAYS RAZZ READ REAL REAP REAR REDO REDS REED REEF REEK REEL REFS REIN RELY REMS REND RENT REPO REPS REST REVS RHEA RHOS RIAL RIBS RICE RICH RICK RIDE RIDS RIFE RIFF RIFT RIGS RILE RILL RIME RIMS RIND RING RINK RIPE RIPS RISE RISK RITE RIVE ROAD ROAM ROAN ROAR ROBE ROCK RODE RODS ROES ROIL ROLE ROLL ROMP ROOD ROOF ROOK ROOM ROOT ROPE ROPY ROSE ROSY ROTA ROTE ROTI ROTS ROUE ROUT ROUX ROVE ROWS RUBE RUBS RUBY RUCK RUED RUES RUFF RUGS RUIN RULE RUNE RUNG RUNS RUSE RUSH RUSK RUST RUTS SACK SACS SAFE SAGA SAGE SAGO SAGS SAID SAIL SALE SALT SAME SAND SANE SANG SANK SANS SAPS SARI SASH SASS SATE SAVE SAWS SAYS SCAD SCAN SCOW SCUD SEAL SEAM SEAR SEAS SEAT SECS SEED SEEK SEEM SEEN SEEP SEER SEES SELF SELL SEMI SEND SENT SERE SERF SETS SETT SEWN SEWS SHAD SHAH SHAY SHED SHEW SHIM SHIN SHIP SHOD SHOE SHOO SHOP SHOW SHUT SICK SICS SIDE SIFT SIGH SIGN SILK SILL SILO SILT SIMS SINE SING SINK SINS SIPS SIRE SIRS SITE SITS SITU SIZE SKEW SKID SKIM SKIN SKIP SKIS SKIT SKUA SLAB SLAT SLAW SLED SLID SLIM SLIP SLOE SLOG SLOP SLOT SLOW SLUE SMOG SMUG SNAG SNAP SNIP SNIT SNOW SNUB SNUG SOAK SOAP SOAR SOBA SOBS SOCK SODA SOFA SOFT SOIL SOLD SOLE SOLO SOLS SOME SONG SONS SOON SOOT SOPS SORE SORT SOUK SOUL SOUP SOUR SOUS SOWN SOWS SPAM SPAN SPAR SPAS SPAT SPEC SPED SPIN SPIV SPOT SPRY SPUD SPUN SPUR STAG STAR STAT STAY STEM STEP STET STEW STIM STIR STOP STOW STUB STUN SUBS SUCH SUDS SUED SUES SUET SUIT SULK SUMO SUMP SUMS SUNG SUNK SUNS SUPS SURE SURF SUSS SWAB SWAG SWAM SWAN SWAP SWAY SWIM SWIZ SWOT SWUM SYNC TABS TACK TACO TACT TADS TAGS TAIL TAKE TALC TALE TALI TALK TALL TAME TAMP TAMS TANG TANK TANS TAPE TAPS TARE TARN TARO TARP TARS TASK TATS TAUS TAUT TAXA TAXI TEAK TEAL TEAM TEAR TEAS TECH TEDS TEED TEEM TEEN TEES TELL TEMP TEND TENS TENT TERM TERN TEST TEXT THAN THAT THAW THEE THEM THEN THEW THEY THIN THIS THOU THRU THUD THUS TICK TICS TIDE TIDY TIED TIER TIES TIFF TILE TILL TILT TIME TINE TING TINS TINT TINY TIPS TIRE TIZZ TOAD TOED TOES TOFF TOFU TOGA TOGS TOIL TOLD TOLE TOLL TOME TOMS TONE TONG TONS TONY TOOK TOOL TOOT TOPI TOPS TORE TORN TORS TORT TOSH TOSS TOTE TOTS TOUR TOUT TOWN TOWS TOYS TRAD TRAM TRAY TREE TREK TREY TRIG TRIM TRIO TRIP TROD TROT TROW TROY TRUE TRUG TUBA TUBE TUBS TUCK TUFT TUGS TUMS TUNA TUNE TUNS TURF TURN TUSK TUTS TUTU TWAS TWEE TWIG TWIN TWOS TYKE TYPE TYPO TYRO UDON ULNA UMPS UNDO UNIS UNIT UNTO UPDO UPON URGE URNS USED USER USES VACS VAIN VALE VAMP VANE VANS VARY VASE VAST VATS VEAL VEEP VEER VEIL VEIN VELA VELD VEND VENT VERB VERT VERY VEST VETO VETS VIAL VIBE VIED VIES VIEW VINE VIOL VISA VISE VITA VIVA VLOG VOID VOLE VOLT VOTE VOWS WADE WADI WADS WAFT WAGE WAGS WAIF WAIL WAIN WAIT WAKE WALE WALK WALL WAND WANE WANT WARD WARE WARM WARN WARP WART WARY WASH WASP WATT WAVE WAVY WAXY WAYS WEAK WEAL WEAN WEAR WEBS WEDS WEEK WEEN WEEP WEER WEFT WEIR WELD WELL WELT WEND WENS WENT WEPT WERE WEST WETS WHAM WHAT WHEE WHEN WHET WHEW WHEY WHIM WHIR WHIT WHOA WHOM WHYS WICK WIDE WIFE WIGS WIKI WILD WILE WILL WILT WILY WIND WING WINK WINS WIPE WIRE WIRY WISE WISH WISP WITH WITS WIVE WOAD WOES WOKE WOKS WOLD WOLF WOMB WONT WOOD WOOF WOOL WOOS WORD WORE WORK WORM WORN WORT WOVE WOWS WRAP WREN WRIT YADA YAKS YAMS YANG YAPS YARD YARN YAWL YAWN YAWS YEAH YEAR YEAS YEGG YELL YELP YENS YEPS YETI YEWS YIPE YIPS YOGA YOGI YOKE YOLK YORE YOUR YOWL YUAN YUKS YULE YUPS YURT ZANY ZAPS ZEAL ZEBU ZEDS ZERO ZEST ZETA ZINC ZINE ZING ZIPS ZITI ZONE ZOOM ZOOS'.split(' '));
+const puzzles=[['COLD','WARM'],['HEAD','TAIL'],['LEAD','GOLD'],['SHIP','DOCK'],['DARK','LAMP'],['SAND','SURF'],['MOON','STAR']];
+const $=id=>document.getElementById(id);
+function adjacent(word){
+ const result=[];
+ for(let i=0;i<4;i++)for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
+  const next=word.slice(0,i)+c+word.slice(i+1);
+  if(next!==word && words.has(next))result.push(next);
+ }
+ return result;
+}
+function distances(target){
+ const dist=new Map([[target,0]]), queue=[target];
+ for(let i=0;i<queue.length;i++)for(const next of adjacent(queue[i])){
+  if(!dist.has(next)){dist.set(next,dist.get(queue[i])+1);queue.push(next);}
+ }
+ return dist;
+}
+function day(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+ const get=t=>Number(parts.find(p=>p.type===t).value);
+ return Math.floor((Date.UTC(get('year'),get('month')-1,get('day'))-Date.UTC(2026,11,21))/86400000);
+}
+const mode=$('mode');mode.add(new Option('Daily ladder','daily'));puzzles.forEach(([a,b],i)=>mode.add(new Option(a+' → '+b+' · Practice',String(i))));
+let waiting=false;
+let start,target,dist,path,key,hintLevel=0,activeDay;
+// Keep play available with storage denied, without overwriting a newer tab.
+let snapshot;
+const temporary=new Map();
+function save(){
+ const value=JSON.stringify(path);
+ temporary.set(key,value);
+ try{
+  if(localStorage.getItem(key)!==snapshot){
+   $('saved').textContent='This save changed in another tab. Reload to see it. Your current moves are temporary.';
+   return false;
+  }
+  localStorage.setItem(key,value);
+  snapshot=value;
+  temporary.delete(key);
+  $('saved').textContent='';
+  return true;
+ }catch{
+  $('saved').textContent='Storage unavailable. Progress lasts only on this page.';
+  return false;
+ }
+}
+function load(){
+ activeDay=day();const index=mode.value==='daily'?((activeDay%7)+7)%7:Number(mode.value);
+ [start,target]=puzzles[index];key='wordcabin-ladder-family-v1/'+mode.value+'/'+(mode.value==='daily'?activeDay:index);
+ dist=distances(target);path=[start];hintLevel=0;
+ waiting=false;
+ let notice='';
+ $('saved').textContent='';
+ snapshot=undefined;
+ let raw=temporary.get(key);
+ try{
+  if(raw===undefined){
+   snapshot=localStorage.getItem(key);
+   raw=snapshot;
+  }else{
+   $('saved').textContent='Temporary game. Reloading may discard these moves.';
+  }
+ }catch{
+  $('saved').textContent='Storage unavailable. Progress lasts only on this page.';
+  raw=null;
+ }
+ try{
+  const saved=JSON.parse(raw);
+  if(Array.isArray(saved)&&saved[0]===start){
+   for(const w of saved.slice(1)){
+    if(path.at(-1)===target||path.includes(w)||!adjacent(path.at(-1)).includes(w)){
+     waiting=true;break;
+    }
+    path.push(w);
+   }
+  }else if(raw!==null)waiting=true;
+ }catch{waiting=true;}
+ if(waiting){
+  $('resume-copy').textContent='An earlier move is unavailable. Your next choice replaces this local save. Continue from '+path.at(-1)+' or start fresh.';
+ }
+ render(notice);
+}
+function chooseSave(fresh){
+ if(refreshDay()||!waiting)return;
+ if(fresh)path=[start];
+ waiting=false;
+ render(save()?'Ready to play.':'Playing without saving. Ready to play.');
+ $('word').focus();
+}
+$('continue-safe').onclick=()=>chooseSave(false);
+$('restart-safe').onclick=()=>chooseSave(true);
+function render(message=''){
+ const won=path.at(-1)===target;
+ $('route').textContent=start+' → '+target;
+ $('score').textContent=(path.length-1)+(path.length===2?' move played · Shortest ladder: ':' moves played · Shortest ladder: ')+dist.get(start)+' moves';
+ $('steps').replaceChildren(...path.map((word,i)=>{const row=document.createElement('li');row.setAttribute('aria-label',word);
+ for(const [j,c] of [...word].entries()){const tile=document.createElement('span');tile.textContent=c;tile.setAttribute('aria-hidden','true');if(i && path[i-1][j]!==c)tile.className='changed';row.append(tile);}return row;}));
+ $('resume').hidden=!waiting;
+ $('play').hidden=won||waiting;
+ $('hint').parentElement.hidden=waiting;
+ $('hint').parentElement.style.display=waiting?'none':'';
+ $('hint').disabled=won;$('undo').disabled=won||path.length===1;$('again').disabled=path.length===1;
+ $('msg').textContent=won?'Ladder complete! You reached '+target+' in '+(path.length-1)+' moves.':message;
+ $('word').value='';
+ $('share-result').hidden=!won;
+ $('share-result').disabled=false;
+ $('result-panel').hidden=!won;
+ $('result-text').value=won?scoreText():'';
+ $('copy-note').textContent='';
+ copyVersion++;
+}
+function playWord(){
+ if(refreshDay())return;
+ const w=$('word').value.trim().toUpperCase(), last=path.at(-1);
+ if(waiting||last===target)return;
+ let error='';
+ if(!/^[A-Z]{4}$/.test(w))error='Enter four letters.';
+ else if([...w].filter((c,i)=>c!==last[i]).length!==1)error='Change exactly one letter from '+last+'.';
+ else if(!words.has(w))error='That word isn’t on our family-friendly list. Try another word.';
+ else if(path.includes(w))error='Already on your ladder. Undo a move to backtrack.';
+ if(error){if(!words.has(w))$('word').value='';$('msg').textContent=error;$('word').select();return;}
+ path.push(w);hintLevel=0;save();render(w+' added. Change one letter for your next move.');if(w!==target)$('word').focus();else $('share-result').focus();
+}
+$('submit-word').addEventListener('click',playWord);
+$('word').addEventListener('keydown',event=>{
+ if(event.key==='Enter' && !event.isComposing){event.preventDefault();playWord();}
+});
+$('hint').onclick=()=>{if(refreshDay())return;
+ const last=path.at(-1);
+ const next=(last==='COLD'&&target==='WARM')?'CORD':adjacent(last).find(w=>!path.includes(w)&&dist.get(w)===dist.get(last)-1);
+ if(!next||path.includes(next)){$('msg').textContent='Try undoing a move to reach a shorter route.';return;}
+ const pos=[...last].findIndex((c,i)=>c!==next[i]);hintLevel++;
+ $('msg').textContent=hintLevel===1?(last==='COLD'&&next==='CORD'?'Keep C, O and D. Think of a length of rope.':'Try changing letter '+(pos+1)+' of '+last+'.'):'Try '+next+' as your next move.';
+};
+$('undo').onclick=()=>{if(refreshDay())return;path.pop();hintLevel=0;save();render();$('word').focus();};
+$('again').onclick=()=>{if(refreshDay())return;path=[start];hintLevel=0;save();render();$('word').focus();};
+let copyVersion=0;
+function scoreText(){
+ const label=mode.value==='daily'?'Daily ladder '+new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.UTC(2026,11,21+activeDay,12))):'Practice ladder';
+ return 'WordCabin • '+label+'\nCompleted in '+(path.length-1)+' '+(path.length===2?'move':'moves')+' · shortest: '+dist.get(start)+'\nNo solution spoilers.';
+}
+$('select-score').onclick=()=>{
+ if(refreshDay()||path.at(-1)!==target)return;
+ const box=$('result-text');
+ box.focus();
+ box.select();
+ box.setSelectionRange(0,box.value.length);
+};
+$('share-result').addEventListener('click',async()=>{
+ const button=$('share-result');
+ if(refreshDay()||path.at(-1)!==target||button.disabled)return;
+ const version=copyVersion;
+ const note=$('copy-note');
+ button.disabled=true;
+ note.textContent='Requesting a copy…';
+ try{
+  await navigator.clipboard.writeText(scoreText());
+  if(version===copyVersion)note.textContent='Copy requested. Try pasting. If nothing appears, copy the score below manually.';
+ }catch{
+  if(version===copyVersion)note.textContent='Automatic copy unavailable. Copy the score below manually.';
+ }finally{
+  if(version===copyVersion)button.disabled=false;
+ }
+});
+mode.onchange=load;load();
+function refreshDay(){
+ if(mode.value!=='daily'||day()===activeDay)return false;
+ load();
+ $('msg').textContent='A new daily ladder is ready.';
+ return true;
+}
+window.addEventListener('pageshow',refreshDay);
+document.addEventListener('visibilitychange',refreshDay);
+window.addEventListener('focus',refreshDay);setInterval(refreshDay,30000);
+</script></body></html>

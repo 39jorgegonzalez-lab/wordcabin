@@ -15,7 +15,7 @@ export function SolverApp() {
   return (
     <main>
       <section className="hero">
-        <nav className="nav">
+        <nav className="nav" aria-label="Main" style={{flexWrap: "wrap", gap: "0.6rem"}}>
           <div className="brand">
             <Home size={28} />
             <span>WordCabin</span>
@@ -48,7 +48,20 @@ export function SolverApp() {
 
       <DailyPromo />
 
-      <WordSolver autoFocus />
+      <section className="ladderPromo" aria-labelledby="ladder-title">
+        <div>
+          <h2 id="ladder-title">Word Ladder</h2>
+          <p className="ladderChallenge">Can you solve today’s ladder without a hint?</p>
+          <p>Change one letter at a time. Every step must make a real word.</p>
+        </div>
+        <div className="ladderExample" aria-hidden="true">
+          <span>B</span><span>O</span><span>O</span><span>K</span>
+          <span>L</span><span>O</span><span>O</span><span>K</span>
+        </div>
+        <a href="/word-ladder/">Play Word Ladder <span aria-hidden="true">→</span></a>
+      </section>
+
+      <WordSolver autoFocus={window.location.hash === "#tool"} />
 
       <AdSlot slot={import.meta.env.VITE_ADSENSE_PRIMARY_SLOT} />
 

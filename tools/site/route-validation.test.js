@@ -1,4 +1,8 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ToolNavigation } from "../../src/solver/ToolNavigation.js";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -146,7 +150,52 @@ assert.equal(hosting.framework, 'vite');
 assert.equal(hosting.cleanUrls, true);
 assert.equal(hosting.functions['api/daily-challenge.js'].includeFiles, 'dist/_runtime/daily-shell.txt');
 assert.deepEqual(hosting.rewrites, [{source:'/daily-word-challenge/:date/', destination:'/api/daily-challenge?date=:date'}, {source:'/daily-word-challenge/:date', destination:'/api/daily-challenge?date=:date'}]);
-assert.equal(read('_runtime/daily-shell.txt'), read('index.html'));
+// The Daily function needs exactly one empty mount. Only the homepage
+// receives the static navigation after the generators consume this shell.
+const shell = read("_runtime/daily-shell.txt");
+const mount = '<div id="root"></div>';
+assert.equal(shell.split(mount).length, 2);
+assert.ok(shell.includes("/" + manifest["index.html"].file));
+const toolLinks = renderToStaticMarkup(createElement(ToolNavigation));
+const homeMount = '<div id="root"><a href="/word-ladder/">Word Ladder</a>' + toolLinks + '</div>';
+assert.equal(read("index.html"), shell.replace(mount, homeMount));
+assert.equal(dailyResponse("2026-11-03", {
+  now: new Date("2026-11-03T17:00:00Z"), readShell: () => read("index.html")
+}).status, 503, "a populated home page is not a valid runtime shell");
+const ladderPage = read("word-ladder/index.html");
+const ladderURL = "https://wordcabin.com/word-ladder/";
+assert.equal(sitemapUrls.filter(url => url === ladderURL).length, 1);
+assert.ok(ladderPage.includes('rel="canonical" href="' + ladderURL + '"'));
+assert.doesNotMatch(ladderPage, /<iframe|<script[^>]+src=|googletagmanager|google-analytics/i);
+assert.ok(ladderPage.includes('id="word"') && ladderPage.includes('id="mode"'));
+assert.ok(!ladderPage.includes(dictionaryFile));
+console.log("PASS: isolated Daily shell, exact static home navigation and native Ladder");
+// Freeze the owner-reviewed vocabulary and check shortest scores independently.
+const vocabulary = ladderPage.match(/const words=new Set\('([A-Z ]+)'/)[1];
+assert.equal(createHash("sha256").update(vocabulary).digest("hex"), "ade77803757eb7bdf027071567af2b27bcdf7d933783163e6f1ed2a89a8570bc");
+const allowed = new Set(vocabulary.split(" "));
+assert.equal(allowed.size, 2282);
+const pairs = JSON.parse(ladderPage.match(/const puzzles=(\[.*?\]);/)[1].replaceAll("'", '"'));
+assert.deepEqual(pairs.map(pair => pair.join("-")),
+  ["COLD-WARM", "HEAD-TAIL", "LEAD-GOLD", "SHIP-DOCK", "DARK-LAMP", "SAND-SURF", "MOON-STAR"]);
+function shortest([start, target]) {
+  const queue = [start];
+  const steps = new Map([[start, 0]]);
+  for (const current of queue) {
+    if (current === target) return steps.get(current);
+    for (let pos = 0; pos < 4; pos++) {
+      for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+        const next = current.slice(0, pos) + letter + current.slice(pos + 1);
+        if (!allowed.has(next) || steps.has(next)) continue;
+        steps.set(next, steps.get(current) + 1);
+        queue.push(next);
+      }
+    }
+  }
+  return Infinity;
+}
+assert.deepEqual(pairs.map(shortest), [4, 5, 3, 6, 4, 5, 5]);
+console.log("PASS: approved vocabulary and all seven shortest scores");
 const v2Dates = Array.from({length:90}, (_,i)=>new Date(Date.parse('2026-11-03T00:00:00Z')+i*86400000).toISOString().slice(0,10));
 for (const date of [...new Set(['2026-09-22','2026-09-23','2026-09-24','2026-11-02','2026-11-03','2026-12-31','2027-01-01','2027-02-01','2028-02-29','2031-07-18',...v2Dates])]) {
   const result = dailyResponse(date, {now:new Date(`${date}T17:00:00Z`)});

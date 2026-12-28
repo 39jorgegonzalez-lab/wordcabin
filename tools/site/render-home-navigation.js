@@ -11,4 +11,4 @@ if (html.split(mount).length !== 2) {
   throw new Error("Expected one empty homepage application root.");
 }
 const navigation = renderToStaticMarkup(createElement(ToolNavigation));
-writeFileSync(homepage, html.replace(mount, `<div id="root">${navigation}</div>`));
+writeFileSync(homepage, html.replace(mount, `<div id="root"><a href="/word-ladder/">Word Ladder</a>${navigation}</div>`));
